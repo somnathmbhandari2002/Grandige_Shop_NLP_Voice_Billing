@@ -1,9 +1,0 @@
-{
-  "name": "Grandige Angadi Billing",
-  "short_name": "Angadi Billing",
-  "start_url": "/billing",
-  "display": "standalone",
-  "background_color": "#FFF8F0",
-  "theme_color": "#8B4513",
-  "icons": []
-}
