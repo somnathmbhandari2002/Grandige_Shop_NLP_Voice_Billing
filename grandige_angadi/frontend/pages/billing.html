@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ಗ್ರಂದಿಗೆ ಅಂಗಡಿ - Billing</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>📚 ಗ್ರಂದಿಗೆ ಅಂಗಡಿ</h1>
+            <p>Bookstore & Stationery Management</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ (Dashboard)
+            </a>
+            <a href="/products" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                ಉತ್ಪನ್ನಗಳು (Products)
+            </a>
+            <a href="/add-product" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                ಉತ್ಪನ್ನ ಸೇರಿಸಿ (Add Products)
+            </a>
+            <a href="/billing" class="nav-link active">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                ಬಿಲ್ಲಿಂಗ್ / POS
+            </a>
+            <a href="/sales" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                ಮಾರಾಟ ಇತಿಹಾಸ (Sales History)
+            </a>
+            <a href="/branches" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+                ಶಾಖೆಗಳು (Branches)
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h2>ಬಿಲ್ಲಿಂಗ್ / POS</h2>
+                <p class="subtitle">ಮಾರಾಟ ಮಾಡಿ - Point of Sale</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+                <div id="syncStatusMain" class="badge badge-info">Checking sync...</div>
+                <span style="font-size:0.8rem;color:var(--text-muted)">🎤 ಧ್ವನಿ:</span>
+                <div class="voice-lang-switcher">
+                    <button class="voice-lang-btn active" onclick="switchVoiceLang('kn-IN', this)">ಕನ್ನಡ</button>
+                    <button class="voice-lang-btn" onclick="switchVoiceLang('en-IN', this)">English</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <div class="billing-layout">
+                <!-- Left: Product Selection -->
+                <div>
+                    <div class="search-bar" style="margin-bottom:16px">
+                        <div class="search-input-wrapper" style="flex:1">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="billingSearch" placeholder="Search products... (ಉತ್ಪನ್ನ ಹುಡುಕಿ)">
+                        </div>
+                    </div>
+                    <div id="productGrid" class="product-grid">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </div>
+
+                <!-- Right: Cart & Checkout -->
+                <div>
+                    <div class="card" style="position:sticky;top:80px">
+                        <div class="card-header">
+                            <h3>🛒 Cart (ಕಾರ್ಟ್)</h3>
+                            <button class="btn btn-sm btn-outline" onclick="cart=[];renderCart()">ಖಾಲಿ ಮಾಡಿ (Clear)</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="cartItems">
+                                <div class="empty-state" style="padding:24px">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                    <h3>ಕಾರ್ಟ್ ಖಾಲಿಯಾಗಿದೆ (Cart is empty)</h3>
+                                    <p>ಉತ್ಪನ್ನಗಳ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ (Click on products to add them)</p>
+                                </div>
+                            </div>
+                            <div id="cartSummary"></div>
+
+                            <!-- Checkout Form -->
+                            <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>ಗ್ರಾಹಕರ ಹೆಸರು (Customer Name)</label>
+                                        <input type="text" class="form-control" id="customerName" placeholder="Walk-in Customer" value="Walk-in Customer">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>ಗ್ರಾಹಕರ ನಂಬರ್ (Phone Number)</label>
+                                        <input type="tel" class="form-control" id="customerPhone" placeholder="ಉದಾ: 9876543210" maxlength="10" pattern="[0-9]{10}">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>ಪಾವತಿ ವಿಧಾನ (Payment Method)</label>
+                                        <select class="form-control" id="paymentMethod">
+                                            <option value="cash">Cash (ನಗದು)</option>
+                                            <option value="upi">UPI</option>
+                                            <option value="card">Card (ಕಾರ್ಡ್)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>ರಿಯಾಯಿತಿ (Discount) ₹</label>
+                                        <input type="number" class="form-control" id="discountInput" value="0" min="0" step="0.01">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>ಪಾವತಿಸಿದ ಮೊತ್ತ (Paid Amount) ₹</label>
+                                        <input type="number" class="form-control" id="paidAmount" min="0" step="0.01" placeholder="Enter amount">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>ಬಾಕಿ (Change) ₹</label>
+                                        <div id="changeAmount" style="font-size:1.2rem;font-weight:700;color:var(--accent);padding:10px 0">₹0.00</div>
+                                    </div>
+                                </div>
+
+                                <!-- Denomination Breakdown -->
+                                <div id="denomSection" style="display:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:16px;background:var(--bg-hover);">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                                        <h4 style="margin:0;font-size:0.9rem;">💰 ಬಾಕಿ ವಿವರ (Change Breakdown)</h4>
+                                        <button class="btn btn-sm btn-outline" onclick="autoFillDenominations()" title="ಸ್ವಯಂ ಲೆಕ್ಕ (Auto Calculate)" style="font-size:0.72rem;padding:3px 8px;">🔄 ಸ್ವಯಂ (Auto)</button>
+                                    </div>
+                                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;" id="denomGrid">
+                                        <div class="denom-item" data-value="200">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹200 💵</label>
+                                            <input type="number" class="form-control denom-input" data-denom="200" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                        <div class="denom-item" data-value="100">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹100 💵</label>
+                                            <input type="number" class="form-control denom-input" data-denom="100" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                        <div class="denom-item" data-value="50">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹50 💵</label>
+                                            <input type="number" class="form-control denom-input" data-denom="50" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                        <div class="denom-item" data-value="20">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹20 💵</label>
+                                            <input type="number" class="form-control denom-input" data-denom="20" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                        <div class="denom-item" data-value="10">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹10 🪙</label>
+                                            <input type="number" class="form-control denom-input" data-denom="10" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                        <div class="denom-item" data-value="5">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹5 🪙</label>
+                                            <input type="number" class="form-control denom-input" data-denom="5" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                        <div class="denom-item" data-value="2">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹2 🪙</label>
+                                            <input type="number" class="form-control denom-input" data-denom="2" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                        <div class="denom-item" data-value="1">
+                                            <label style="font-size:0.7rem;color:var(--text-muted);margin-bottom:2px;display:block;">₹1 🪙</label>
+                                            <input type="number" class="form-control denom-input" data-denom="1" value="0" min="0" style="text-align:center;padding:4px;font-size:0.85rem;font-weight:600;" oninput="updateDenomTotal()">
+                                        </div>
+                                    </div>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+                                        <span style="font-size:0.8rem;color:var(--text-muted);">ಒಟ್ಟು ಎಣಿಕೆ (Counted):</span>
+                                        <span id="denomTotal" style="font-size:1rem;font-weight:700;color:var(--primary);">₹0.00</span>
+                                        <span id="denomStatus" style="font-size:0.75rem;"></span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-success btn-lg" style="width:100%" onclick="completeSale()">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                    Complete Sale (ಮಾರಾಟ ಪೂರ್ಣಗೊಳಿಸಿ)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Invoice Modal -->
+    <div class="modal-overlay" id="invoiceModal">
+        <div class="modal" style="max-width:450px">
+            <div class="modal-header">
+                <h3>Invoice / ಬಿಲ್</h3>
+                <button class="modal-close" onclick="closeInvoiceModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="invoiceBody"></div>
+            <div class="modal-footer" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 16px">
+                <button class="btn btn-outline" onclick="closeInvoiceModal()">ಮುಚ್ಚು (Close)</button>
+                <button class="btn btn-primary" onclick="printInvoice()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    ಬಿಲ್ ಮುದ್ರಿಸಿ (Print Invoice)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/offline-store.js"></script>
+    <script src="/static/js/voice-input.js"></script>
+    <script src="/static/js/billing.js"></script>
+    <script>
+        function switchVoiceLang(lang, btn) {
+            if (VoiceInput) {
+                VoiceInput.setLanguage(lang);
+                document.querySelectorAll('.voice-lang-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            // Attach voice to search bar
+            const searchInput = document.getElementById('billingSearch');
+            if (searchInput && !searchInput.closest('.voice-input-wrapper')) {
+                attachMicButton(searchInput, 'text');
+            }
+            // Attach voice to checkout form fields
+            const checkoutFields = document.querySelectorAll('#customerName, #customerPhone, #paymentMethod, #discountInput, #paidAmount');
+            checkoutFields.forEach(el => {
+                if (!el.closest('.voice-input-wrapper')) {
+                    const type = el.tagName === 'SELECT' ? 'select' : (el.type === 'number' ? 'number' : 'text');
+                    attachMicButton(el, type);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

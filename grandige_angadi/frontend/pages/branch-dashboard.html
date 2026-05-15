@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ಗ್ರಂದಿಗೆ ಅಂಗಡಿ - ಶಾಖೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Branch sidebar override — green theme */
+        .sidebar { background: #0f4023; }
+        .sidebar-header { background: #0a2e18; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-header h1 { font-size: 1.1rem; }
+        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.12); }
+        .branch-badge {
+            display: inline-block; background: rgba(255,255,255,0.15);
+            color: white; font-size: 0.7rem; padding: 2px 8px;
+            border-radius: 20px; margin-top: 4px;
+        }
+
+        /* Tabs */
+        .bd-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+        .bd-tab-btn {
+            padding: 10px 22px; border: none; background: none;
+            font-size: 0.9rem; font-weight: 600; color: var(--text-muted);
+            cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s;
+        }
+        .bd-tab-btn.active  { color: #1a6b3a; border-bottom-color: #1a6b3a; }
+        .bd-tab-btn:hover   { color: #1a6b3a; }
+        .bd-tab { display: none; }
+        .bd-tab.active { display: block; }
+
+        /* Billing layout mirrors main billing */
+        .bd-billing-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 900px) {
+            .bd-billing-layout { grid-template-columns: 1fr; }
+        }
+
+        /* Stock table badge */
+        .badge { display:inline-block;padding:2px 8px;border-radius:12px;font-size:0.78rem;font-weight:600;background:var(--bg-hover);color:var(--text-muted); }
+    </style>
+</head>
+<body>
+    <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+    <!-- ─── Branch Sidebar ─── -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>📚 ಗ್ರಂದಿಗೆ ಅಂಗಡಿ</h1>
+            <p class="bd-branch-name" style="font-size:0.78rem;opacity:0.85;margin-top:4px;">Loading...</p>
+            <span class="branch-badge">Branch Portal</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link bd-tab-btn active" data-tab="billing" onclick="switchTab('billing');return false;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                ಬಿಲ್ಲಿಂಗ್ (Billing)
+            </a>
+            <a href="#" class="nav-link bd-tab-btn" data-tab="sales" onclick="switchTab('sales');return false;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                ಮಾರಾಟ (Today's Sales)
+            </a>
+            <a href="#" class="nav-link bd-tab-btn" data-tab="stock" onclick="switchTab('stock');return false;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                ಸ್ಟಾಕ್ (My Stock)
+            </a>
+            <a href="#" class="nav-link" onclick="branchLogout();return false;" style="margin-top:auto;color:#ff9a9a;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                ಲಾಗ್‌ಔಟ್ (Logout)
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ─── Main Content ─── -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 class="bd-branch-name">Loading...</h2>
+                <p class="subtitle">ಶಾಖೆ ಬಿಲ್ಲಿಂಗ್ ಪೋರ್ಟಲ್ — Branch Billing Portal</p>
+            </div>
+            <div id="syncStatusBranch" class="badge badge-info">Checking sync...</div>
+        </div>
+
+        <div class="page-body">
+
+            <!-- Tab Buttons (top bar, mirrors sidebar on mobile) -->
+            <div class="bd-tabs" style="display:none">
+                <!-- Hidden on desktop; sidebar links act as tabs -->
+            </div>
+
+            <!-- ═══ BILLING TAB ═══ -->
+            <div class="bd-tab active" id="tab-billing">
+                <div class="bd-billing-layout">
+
+                    <!-- Left: product grid -->
+                    <div>
+                        <div class="search-bar" style="margin-bottom:16px">
+                            <div class="search-input-wrapper" style="flex:1">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="bdSearch" placeholder="ಉತ್ಪನ್ನ ಹುಡುಕಿ (Search products)...">
+                            </div>
+                        </div>
+                        <div id="bdProductGrid" class="product-grid">
+                            <div class="loading"><div class="spinner"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Right: cart + checkout -->
+                    <div>
+                        <div class="card" style="position:sticky;top:80px">
+                            <div class="card-header">
+                                <h3>🛒 ಕಾರ್ಟ್ (Cart)</h3>
+                                <button class="btn btn-sm btn-outline" onclick="cart=[];renderCart()">ಖಾಲಿ (Clear)</button>
+                            </div>
+                            <div class="card-body">
+                                <div id="bdCartItems"></div>
+                                <div id="bdCartSummary"></div>
+
+                                <!-- Checkout -->
+                                <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>ಗ್ರಾಹಕ ಹೆಸರು (Customer)</label>
+                                            <input type="text" class="form-control" id="bdCustomerName" value="Walk-in Customer">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>ಫೋನ್ (Phone)</label>
+                                            <input type="tel" class="form-control" id="bdCustomerPhone" placeholder="Optional" maxlength="10">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>ಪಾವತಿ (Payment)</label>
+                                            <select class="form-control" id="bdPayment">
+                                                <option value="cash">💵 ನಗದು (Cash)</option>
+                                                <option value="upi">📱 UPI</option>
+                                                <option value="card">💳 Card</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>ರಿಯಾಯಿತಿ (Discount) ₹</label>
+                                            <input type="number" class="form-control" id="bdDiscount" value="0" min="0" step="0.01">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>ಪಾವತಿಸಿದ ಮೊತ್ತ (Paid) ₹</label>
+                                            <input type="number" class="form-control" id="bdPaid" min="0" step="0.01" placeholder="Enter amount">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>ಬಾಕಿ (Change) ₹</label>
+                                            <div id="bdChange" style="font-size:1.2rem;font-weight:700;color:#1a6b3a;padding:10px 0">₹0.00</div>
+                                        </div>
+                                    </div>
+
+                                    <button class="btn btn-lg" id="bdSaleBtn"
+                                            onclick="completeBranchSale()"
+                                            style="width:100%;background:#1a6b3a;color:white;border:none;cursor:pointer;border-radius:var(--radius-sm);padding:14px;font-size:1rem;font-weight:700;">
+                                        ✅ ಮಾರಾಟ ಪೂರ್ಣಗೊಳಿಸಿ (Complete Sale)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ═══ TODAY'S SALES TAB ═══ -->
+            <div class="bd-tab" id="tab-sales">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>💰 ಇಂದಿನ ಮಾರಾಟ (Today's Sales)</h3>
+                        <button class="btn btn-sm btn-outline" onclick="loadTodaySales()">🔄 Refresh</button>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>
+                                    <th>ಇನ್‌ವಾಯ್ಸ್ (Invoice)</th>
+                                    <th>ಗ್ರಾಹಕ (Customer)</th>
+                                    <th>ವಸ್ತುಗಳು (Items)</th>
+                                    <th>ಮೊತ್ತ (Amount)</th>
+                                    <th>ಪಾವತಿ (Payment)</th>
+                                    <th>ಸಮಯ (Time)</th>
+                                </tr></thead>
+                                <tbody id="bdSalesBody">
+                                    <tr><td colspan="6"><div class="loading"><div class="spinner"></div></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ STOCK TAB ═══ -->
+            <div class="bd-tab" id="tab-stock">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📦 ಶಾಖೆ ಸ್ಟಾಕ್ (Branch Stock)</h3>
+                        <button class="btn btn-sm btn-outline" onclick="loadStock()">🔄 Refresh</button>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>
+                                    <th>ಉತ್ಪನ್ನ (Product)</th>
+                                    <th style="text-align:center">ಉಳಿದಿದೆ (Stock)</th>
+                                    <th>ಬೆಲೆ (Price)</th>
+                                    <th style="text-align:center">ಮಾರಾಟ (Sold)</th>
+                                    <th>ಮೌಲ್ಯ (Value)</th>
+                                </tr></thead>
+                                <tbody id="bdStockBody">
+                                    <tr><td colspan="5"><div class="loading"><div class="spinner"></div></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ─── Invoice Modal ─── -->
+    <div class="modal-overlay" id="bdInvoiceModal">
+        <div class="modal" style="max-width:450px">
+            <div class="modal-header" style="background:linear-gradient(135deg,#1a6b3a,#0f4023);color:white;">
+                <h3 style="color:white;">🧾 Invoice / ಬಿಲ್</h3>
+                <button class="modal-close" onclick="closeBdInvoice()" style="color:white;">&times;</button>
+            </div>
+            <div class="modal-body" id="bdInvoiceBody"></div>
+            <div class="modal-footer" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 16px">
+                <button class="btn btn-outline" onclick="closeBdInvoice()">ಮುಚ್ಚು (Close)</button>
+                <button class="btn btn-primary" onclick="printBdInvoice()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Print
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/offline-store.js"></script>
+    <script src="/static/js/voice-input.js"></script>
+    <script src="/static/js/branch-dashboard.js"></script>
+</body>
+</html>

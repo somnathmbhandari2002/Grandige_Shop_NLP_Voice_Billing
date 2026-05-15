@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ಗ್ರಂದಿಗೆ ಅಂಗಡಿ - Branch Detail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script>
+        // Admin auth check
+        (async function() {
+            const token = localStorage.getItem('admin_token');
+            if (!token) { window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); return; }
+            try {
+                const res = await fetch('/api/auth/verify?token=' + token);
+                if (!res.ok) { localStorage.removeItem('admin_token'); window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); }
+            } catch(e) { localStorage.removeItem('admin_token'); window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); }
+        })();
+    </script>
+    <style>
+        .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--border); margin-bottom: 20px; }
+        .tab-btn { padding: 10px 20px; border: none; background: none; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-btn:hover { color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .perf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .perf-card { background: var(--bg-card); border-radius: var(--radius); border: 1px solid var(--border); padding: 16px; text-align: center; }
+        .perf-card h4 { font-size: 1.4rem; margin: 4px 0; color: var(--text); }
+        .perf-card p { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+        .perf-card .perf-icon { width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+        .perf-card .perf-icon.green { background: var(--success-light); color: var(--success); }
+        .perf-card .perf-icon.blue { background: #e0eaff; color: #3b5bdb; }
+        .perf-card .perf-icon.orange { background: #fff3e0; color: #e65100; }
+        .perf-card .perf-icon.red { background: var(--danger-light); color: var(--danger); }
+        .transfer-item { display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 6px; }
+        .transfer-item .remove-btn { margin-left: auto; background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.2rem; }
+        .search-products { position: relative; }
+        .search-products .dropdown { position: absolute; top: 100%; left: 0; right: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); max-height: 200px; overflow-y: auto; z-index: 10; display: none; }
+        .search-products .dropdown.show { display: block; }
+        .search-products .dropdown-item { padding: 8px 12px; cursor: pointer; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+        .search-products .dropdown-item:hover { background: var(--bg-hover); }
+        .search-products .dropdown-item small { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>📚 ಗ್ರಂದಿಗೆ ಅಂಗಡಿ</h1>
+            <p>Bookstore & Stationery Management</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ (Dashboard)
+            </a>
+            <a href="/products" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                ಉತ್ಪನ್ನಗಳು (Products)
+            </a>
+            <a href="/add-product" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                ಉತ್ಪನ್ನ ಸೇರಿಸಿ (Add Products)
+            </a>
+            <a href="/billing" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                ಬಿಲ್ಲಿಂಗ್ / POS
+            </a>
+            <a href="/sales" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                ಮಾರಾಟ ಇತಿಹಾಸ (Sales History)
+            </a>
+            <a href="/branches" class="nav-link active">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+                ಶಾಖೆಗಳು (Branches)
+            </a>
+            <a href="#" class="nav-link" onclick="adminLogout()" style="margin-top:auto;color:#ff9a9a;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                ಲಾಗ್‌ಔಟ್ (Logout)
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h2 id="branchTitle">Loading...</h2>
+                <p class="subtitle"><a href="/branches" style="color:var(--primary)">← ಶಾಖೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ (Back to Branches)</a></p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:0.8rem;color:var(--text-muted)">🎤 ಧ್ವನಿ:</span>
+                <div class="voice-lang-switcher">
+                    <button class="voice-lang-btn active" onclick="switchVoiceLang('kn-IN', this)">ಕನ್ನಡ</button>
+                    <button class="voice-lang-btn" onclick="switchVoiceLang('en-IN', this)">English</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('performance')">📊 ಕಾರ್ಯಕ್ಷಮತೆ (Performance)</button>
+                <button class="tab-btn" onclick="switchTab('inventory')">📦 ಸ್ಟಾಕ್ (Inventory)</button>
+                <button class="tab-btn" onclick="switchTab('send')">🚚 ಉತ್ಪನ್ನ ಕಳುಹಿಸಿ (Send Products)</button>
+                <button class="tab-btn" onclick="switchTab('sales')">💰 ಮಾರಾಟ (Sales)</button>
+                <button class="tab-btn" onclick="switchTab('billing')">🧾 ಶಾಖೆ ಬಿಲ್ಲಿಂಗ್ (Branch Billing)</button>
+            </div>
+
+            <!-- ═══ PERFORMANCE TAB ═══ -->
+            <div class="tab-content active" id="tab-performance">
+                <div class="perf-grid" id="perfGrid">
+                    <div style="grid-column:1/-1;text-align:center;padding:20px;"><div class="loading"><div class="spinner"></div></div></div>
+                </div>
+                <div class="card" style="margin-top:16px;">
+                    <div class="card-header"><h3>ಇತ್ತೀಚಿನ ಮಾರಾಟ - Recent Branch Sales</h3></div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table><thead><tr><th>ಇನ್‌ವಾಯ್ಸ್ (Invoice)</th><th>ಗ್ರಾಹಕ (Customer)</th><th>ಮೊತ್ತ (Amount)</th><th>ಸಮಯ (Time)</th></tr></thead>
+                            <tbody id="perfRecentSales"><tr><td colspan="4"><div class="loading"><div class="spinner"></div></div></td></tr></tbody></table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ INVENTORY TAB ═══ -->
+            <div class="tab-content" id="tab-inventory">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📦 ಶಾಖೆ ಸ್ಟಾಕ್ (Branch Inventory)</h3>
+                        <span id="invCount" style="color:var(--text-muted);font-size:0.85rem;"></span>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>
+                                    <th>ಉತ್ಪನ್ನ (Product)</th>
+                                    <th>ಕಳುಹಿಸಿದ (Sent)</th>
+                                    <th>ಮಾರಾಟ (Sold)</th>
+                                    <th>ಉಳಿದಿದೆ (Remaining)</th>
+                                    <th>ಖರೀದಿ ₹ (Cost)</th>
+                                    <th>ಮಾರಾಟ ₹ (Price)</th>
+                                    <th>ಸ್ಟಾಕ್ ಮೌಲ್ಯ (Value)</th>
+                                    <th>ಕ್ರಮ (Actions)</th>
+                                </tr></thead>
+                                <tbody id="invBody"><tr><td colspan="8"><div class="loading"><div class="spinner"></div></div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Inventory Modal -->
+            <div class="modal-overlay" id="editInventoryModal">
+                <div class="modal" style="max-width:480px;">
+                    <div class="modal-header">
+                        <h3>✏️ ಸ್ಟಾಕ್ ಸಂಪಾದಿಸಿ (Edit Inventory)</h3>
+                        <button class="btn btn-sm btn-outline" onclick="closeEditInventoryModal()">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <h4 id="editInvName" style="margin-bottom:12px;"></h4>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <div class="form-group">
+                                <label>ಉಳಿದಿದೆ (Remaining Qty)</label>
+                                <input type="number" class="form-control" id="editInvQty" min="0" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label>ಕಳುಹಿಸಿದ (Total Sent)</label>
+                                <input type="number" class="form-control" id="editInvSent" min="0" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label>ಮಾರಾಟ (Total Sold)</label>
+                                <input type="number" class="form-control" id="editInvSold" min="0" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label>ಖರೀದಿ ₹ (Cost Price)</label>
+                                <input type="number" class="form-control" id="editInvCost" min="0" step="0.01">
+                            </div>
+                            <div class="form-group" style="grid-column:span 2;">
+                                <label>ಮಾರಾಟ ₹ (Selling Price)</label>
+                                <input type="number" class="form-control" id="editInvPrice" min="0" step="0.01">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:12px;margin-top:16px;">
+                            <button class="btn btn-primary" onclick="saveEditInventory()">💾 ಉಳಿಸಿ (Save)</button>
+                            <button class="btn btn-outline" onclick="closeEditInventoryModal()">ರದ್ದುಮಾಡಿ (Cancel)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Return Stock to Main Modal -->
+            <div class="modal-overlay" id="returnStockModal">
+                <div class="modal" style="max-width:420px;">
+                    <div class="modal-header">
+                        <h3>↩️ ಮುಖ್ಯ ಅಂಗಡಿಗೆ ಮರಳಿಸಿ (Return to Main Store)</h3>
+                        <button class="btn btn-sm btn-outline" onclick="closeReturnStockModal()">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <h4 id="returnStockName" style="margin-bottom:4px;"></h4>
+                        <p id="returnStockAvailable" style="color:var(--text-muted);font-size:0.85rem;margin-bottom:16px;"></p>
+                        <div class="form-group">
+                            <label>ಮರಳಿಸಲು ಪ್ರಮಾಣ (Quantity to Return)</label>
+                            <input type="number" class="form-control" id="returnStockQty" min="1" step="1">
+                        </div>
+                        <div style="display:flex;gap:12px;margin-top:16px;">
+                            <button class="btn btn-primary" onclick="submitReturnStock()">↩️ ಮರಳಿಸಿ (Return)</button>
+                            <button class="btn btn-outline" onclick="closeReturnStockModal()">ರದ್ದುಮಾಡಿ (Cancel)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ SEND PRODUCTS TAB ═══ -->
+            <div class="tab-content" id="tab-send">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🚚 ಶಾಖೆಗೆ ಉತ್ಪನ್ನ ಕಳುಹಿಸಿ (Send Products to Branch)</h3>
+                        <button class="btn btn-sm btn-outline" onclick="addTransferRow()">+ ಸಾಲು ಸೇರಿಸಿ (Add Row)</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="transferRows" style="overflow-x:auto;"></div>
+
+                        <div id="transferSummary" style="display:none;background:var(--bg-hover);padding:12px;border-radius:var(--radius-sm);margin:16px 0;">
+                            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.95rem;">
+                                <span>📦 ಒಟ್ಟು ಉತ್ಪನ್ನಗಳು (Products): <strong id="transferTotalProducts">0</strong></span>
+                                <span>🔢 ಒಟ್ಟು ಪ್ರಮಾಣ (Total Qty): <strong id="transferTotalQty">0</strong></span>
+                                <span>💰 ಒಟ್ಟು ಮೌಲ್ಯ (Total Value): <strong id="transferTotalValue" style="color:var(--primary);">₹0</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>ಟಿಪ್ಪಣಿ (Notes - Optional)</label>
+                            <input type="text" class="form-control" id="transferNotes" placeholder="ಉದಾ: ವಾರದ ಸ್ಟಾಕ್ ತುಂಬುವಿಕೆ (e.g. Weekly stock refill)">
+                        </div>
+
+                        <div style="display:flex;gap:12px;margin-top:16px;">
+                            <button class="btn btn-primary btn-lg" onclick="submitTransfer()" id="transferBtn">
+                                🚚 ಶಾಖೆಗೆ ಕಳುಹಿಸಿ (Send to Branch)
+                            </button>
+                            <button class="btn btn-outline" onclick="addTransferRow()">+ ಮತ್ತೊಂದು ಸಾಲು (Add Row)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:16px;">
+                    <div class="card-header"><h3>📋 ವರ್ಗಾವಣೆ ಇತಿಹಾಸ (Transfer History)</h3></div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table>
+                                <thead><tr>
+                                    <th>ದಿನಾಂಕ (Date)</th>
+                                    <th>ವಸ್ತುಗಳು (Items)</th>
+                                    <th>ಪ್ರಮಾಣ (Qty)</th>
+                                    <th>ಮೌಲ್ಯ (Value)</th>
+                                    <th>ಟಿಪ್ಪಣಿ (Notes)</th>
+                                    <th>ಕ್ರಮ (Actions)</th>
+                                </tr></thead>
+                                <tbody id="transferHistory"><tr><td colspan="6"><div class="loading"><div class="spinner"></div></div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Transfer Modal -->
+            <div class="modal-overlay" id="editTransferModal">
+                <div class="modal" style="max-width:700px;">
+                    <div class="modal-header">
+                        <h3>✏️ ವರ್ಗಾವಣೆ ಸಂಪಾದಿಸಿ (Edit Transfer)</h3>
+                        <button class="btn btn-sm btn-outline" onclick="closeEditTransferModal()">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="editTransferRows" style="overflow-x:auto;"></div>
+                        <div class="form-group" style="margin-top:12px;">
+                            <label>ಟಿಪ್ಪಣಿ (Notes)</label>
+                            <input type="text" class="form-control" id="editTransferNotes" placeholder="ಟಿಪ್ಪಣಿ...">
+                        </div>
+                        <div style="display:flex;gap:12px;margin-top:16px;">
+                            <button class="btn btn-primary" onclick="saveEditTransfer()">💾 ಉಳಿಸಿ (Save)</button>
+                            <button class="btn btn-outline" onclick="closeEditTransferModal()">ರದ್ದುಮಾಡಿ (Cancel)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ SALES HISTORY TAB ═══ -->
+            <div class="tab-content" id="tab-sales">
+                <div class="card">
+                    <div class="card-header"><h3>💰 ಶಾಖೆ ಮಾರಾಟ ಇತಿಹಾಸ (Branch Sales History)</h3></div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>ಇನ್‌ವಾಯ್ಸ್ (Invoice)</th><th>ಗ್ರಾಹಕ (Customer)</th><th>ವಸ್ತುಗಳು (Items)</th><th>ಮೊತ್ತ (Amount)</th><th>ಪಾವತಿ (Payment)</th><th>ಸಮಯ (Time)</th></tr></thead>
+                                <tbody id="salesBody"><tr><td colspan="6"><div class="loading"><div class="spinner"></div></div></td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ BRANCH BILLING TAB ═══ -->
+            <div class="tab-content" id="tab-billing">
+                <div class="card">
+                    <div class="card-header"><h3>🧾 ಶಾಖೆ ಮಾರಾಟ ದಾಖಲಿಸಿ (Record Branch Sale)</h3></div>
+                    <div class="card-body">
+                        <div class="form-group search-products">
+                            <label>ಶಾಖೆ ಸ್ಟಾಕ್ ಹುಡುಕಿ (Search Branch Inventory)</label>
+                            <input type="text" class="form-control" id="billingSearch" placeholder="ಉತ್ಪನ್ನ ಹೆಸರು ಟೈಪ್ ಮಾಡಿ... (Type product name)" oninput="searchBranchInventory(this.value)">
+                            <div class="dropdown" id="billingDropdown"></div>
+                        </div>
+                        <div id="billingItems" style="margin:12px 0;"></div>
+                        <div id="billingSummary" style="display:none;background:var(--bg-hover);padding:12px;border-radius:var(--radius-sm);margin-bottom:12px;">
+                            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                                <span>ಉಪಮೊತ್ತ (Subtotal): <strong id="billingSubtotal">₹0</strong></span>
+                                <span>ರಿಯಾಯಿತಿ (Discount): <input type="number" id="billingDiscount" value="0" min="0" style="width:70px;padding:4px;border:1px solid var(--border);border-radius:4px;" oninput="updateBillingTotal()"></span>
+                                <span style="font-size:1.1rem;">ಒಟ್ಟು (Total): <strong id="billingTotal" style="color:var(--primary);">₹0</strong></span>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ಗ್ರಾಹಕರ ಹೆಸರು (Customer Name)</label>
+                                <input type="text" class="form-control" id="billingCustomer" value="Walk-in Customer">
+                            </div>
+                            <div class="form-group">
+                                <label>ಫೋನ್ (Phone)</label>
+                                <input type="text" class="form-control" id="billingPhone" placeholder="ಐಚ್ಛಿಕ (Optional)">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>ಪಾವತಿ ವಿಧಾನ (Payment Method)</label>
+                                <select class="form-control" id="billingPayment">
+                                    <option value="cash">💵 ನಗದು (Cash)</option>
+                                    <option value="upi">📱 UPI</option>
+                                    <option value="card">💳 ಕಾರ್ಡ್ (Card)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>ಪಾವತಿಸಿದ ಮೊತ್ತ (Paid Amount)</label>
+                                <input type="number" class="form-control" id="billingPaid" min="0" value="0">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-lg" onclick="submitBranchSale()" id="billingSaleBtn" style="width:100%;margin-top:8px;">
+                            💰 ಮಾರಾಟ ಪೂರ್ಣಗೊಳಿಸಿ (Complete Sale)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/voice-input.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const branchId = params.get('id');
+        if (!branchId) window.location.href = '/branches';
+
+        let branchData = null;
+        let branchInventory = [];
+        let billingCart = [];
+        let allProducts = [];
+
+        // ─── INIT ──────────────────────────────────────
+        async function init() {
+            try {
+                branchData = await apiCall(`/api/branches/${branchId}`);
+                document.getElementById('branchTitle').textContent = `${branchData.name} ${branchData.name_kn ? '(' + branchData.name_kn + ')' : ''}`;
+                document.title = `ಶಾಖೆ: ${branchData.name}`;
+                loadPerformance();
+            } catch(e) {
+                document.getElementById('branchTitle').textContent = 'ಶಾಖೆ ಸಿಗಲಿಲ್ಲ (Branch not found)';
+            }
+        }
+
+        // ─── VOICE ───────────────────────────────────────
+        function switchVoiceLang(lang, btn) {
+            if (typeof VoiceInput !== 'undefined' && VoiceInput) {
+                VoiceInput.setLanguage(lang);
+                document.querySelectorAll('.voice-lang-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                showToast(lang.startsWith('kn') ? '🎤 ಕನ್ನಡ ಧ್ವನಿ ಆಯ್ಕೆ' : '🎤 English voice selected', 'info');
+            }
+        }
+
+        function attachVoiceToInputs(container) {
+            if (typeof attachMicButton === 'undefined') return;
+            container.querySelectorAll('input[type="text"], input[type="number"], input[type="tel"], textarea').forEach(el => {
+                if (!el.closest('.voice-input-wrapper')) {
+                    const type = el.type === 'number' ? 'number' : 'text';
+                    attachMicButton(el, type);
+                }
+            });
+        }
+
+        // ─── TABS ──────────────────────────────────────
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`.tab-btn[onclick="switchTab('${tab}')"]`).classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+
+            if (tab === 'performance') loadPerformance();
+            else if (tab === 'inventory') loadInventory();
+            else if (tab === 'send') { loadProducts().then(() => { if(!document.querySelectorAll('.transfer-row').length) addTransferRow(); }); loadTransferHistory(); }
+            else if (tab === 'sales') loadSalesHistory();
+            else if (tab === 'billing') loadBranchInventoryForBilling();
+        }
+
+        // ─── PERFORMANCE ───────────────────────────────
+        async function loadPerformance() {
+            try {
+                const s = await apiCall(`/api/branch-ops/stats/${branchId}`);
+                document.getElementById('perfGrid').innerHTML = `
+                    <div class="perf-card"><div class="perf-icon green">💰</div><h4>${formatCurrency(s.today_sales)}</h4><p>ಇಂದಿನ ಮಾರಾಟ (Today - ${s.today_count})</p></div>
+                    <div class="perf-card"><div class="perf-icon green">📈</div><h4>${formatCurrency(s.today_profit)}</h4><p>ಇಂದಿನ ಲಾಭ (Today's Profit)</p></div>
+                    <div class="perf-card"><div class="perf-icon blue">📅</div><h4>${formatCurrency(s.week_sales)}</h4><p>ಈ ವಾರ (This Week - ${s.week_count})</p></div>
+                    <div class="perf-card"><div class="perf-icon blue">📊</div><h4>${formatCurrency(s.month_sales)}</h4><p>ಈ ತಿಂಗಳು (This Month - ${s.month_count})</p></div>
+                    <div class="perf-card"><div class="perf-icon green">💵</div><h4>${formatCurrency(s.month_profit)}</h4><p>ತಿಂಗಳ ಲಾಭ (Monthly Profit)</p></div>
+                    <div class="perf-card"><div class="perf-icon orange">🏦</div><h4>${formatCurrency(s.total_sales)}</h4><p>ಒಟ್ಟು ಮಾರಾಟ (All Time - ${s.total_count})</p></div>
+                    <div class="perf-card"><div class="perf-icon green">💎</div><h4>${formatCurrency(s.total_profit)}</h4><p>ಒಟ್ಟು ಲಾಭ (Total Profit)</p></div>
+                    <div class="perf-card"><div class="perf-icon blue">📦</div><h4>${s.inventory_qty}</h4><p>ಸ್ಟಾಕ್ ಪ್ರಮಾಣ (Inventory Qty)</p></div>
+                    <div class="perf-card"><div class="perf-icon orange">🏷️</div><h4>${formatCurrency(s.inventory_value)}</h4><p>ಸ್ಟಾಕ್ ಮೌಲ್ಯ (Inventory Value)</p></div>
+                    <div class="perf-card"><div class="perf-icon blue">🚚</div><h4>${s.total_transfers}</h4><p>ವರ್ಗಾವಣೆ (${formatCurrency(s.total_transfer_value)})</p></div>
+                `;
+                const tbody = document.getElementById('perfRecentSales');
+                if (!s.recent_sales.length) {
+                    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><p>ಇನ್ನೂ ಮಾರಾಟವಿಲ್ಲ (No sales yet)</p></div></td></tr>';
+                } else {
+                    tbody.innerHTML = s.recent_sales.map(r => `<tr>
+                        <td><strong>${r.invoice_number}</strong></td>
+                        <td>${r.customer_name}</td>
+                        <td><strong>${formatCurrency(r.total_amount)}</strong></td>
+                        <td>${formatDateTime(r.created_at)}</td>
+                    </tr>`).join('');
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // ─── INVENTORY (with Sent / Sold / Remaining) ──
+        async function loadInventory() {
+            try {
+                branchInventory = await apiCall(`/api/branch-ops/inventory/${branchId}`);
+                document.getElementById('invCount').textContent = `${branchInventory.length} ಉತ್ಪನ್ನ(ಗಳು) (product(s))`;
+                const tbody = document.getElementById('invBody');
+                if (!branchInventory.length) {
+                    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>ಶಾಖೆ ಸ್ಟಾಕ್‌ನಲ್ಲಿ ಉತ್ಪನ್ನಗಳಿಲ್ಲ (No products in branch inventory)</p></div></td></tr>';
+                } else {
+                    tbody.innerHTML = branchInventory.map((i, idx) => {
+                        const sent = i.total_sent || i.quantity;
+                        const sold = i.total_sold || 0;
+                        const remaining = i.quantity;
+                        const soldPct = sent > 0 ? Math.round((sold / sent) * 100) : 0;
+                        return `<tr>
+                            <td><strong>${i.product_name}</strong></td>
+                            <td style="text-align:center;"><span class="badge" style="background:#dbeafe;color:#1d4ed8;font-weight:600;">${sent}</span></td>
+                            <td style="text-align:center;"><span class="badge" style="background:#dcfce7;color:#16a34a;">${sold}</span> <small style="color:var(--text-muted);">(${soldPct}%)</small></td>
+                            <td style="text-align:center;font-weight:700;color:${remaining <= 5 ? 'var(--danger)' : 'var(--text)'};">${remaining} ${remaining <= 5 ? '⚠️' : ''}</td>
+                            <td>${formatCurrency(i.cost_price)}</td>
+                            <td>${formatCurrency(i.selling_price)}</td>
+                            <td><strong>${formatCurrency(i.inventory_value)}</strong></td>
+                            <td>
+                                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                                    <button class="btn btn-sm btn-outline" onclick="openEditInventory(${idx})" title="ಸಂಪಾದಿಸಿ (Edit)">✏️</button>
+                                    <button class="btn btn-sm btn-outline" onclick="openReturnStockModal(${idx})" title="ಮುಖ್ಯ ಅಂಗಡಿಗೆ ಸ್ಟಾಕ್ ಮರಳಿಸಿ (Return to Main)" style="color:var(--primary);border-color:var(--primary);">↩️</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteInventoryItem('${i.id}','${i.product_name}')" title="ಅಳಿಸಿ (Delete)">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }).join('');
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // ─── INVENTORY EDIT / DELETE ──────────────────────
+        async function deleteInventoryItem(itemId, name) {
+            if (!confirm(`"${name}" ಅನ್ನು ಶಾಖೆ ಸ್ಟಾಕ್‌ನಿಂದ ತೆಗೆಯಬೇಕೇ? ಉಳಿದ ಸ್ಟಾಕ್ ಮುಖ್ಯ ಅಂಗಡಿಗೆ ಮರಳುತ್ತದೆ.\n(Remove "${name}" from branch? Remaining stock returns to main store.)`)) return;
+            try {
+                await apiCall(`/api/branch-ops/inventory/${itemId}`, 'DELETE');
+                showToast('✅ ಉತ್ಪನ್ನ ಶಾಖೆ ಸ್ಟಾಕ್‌ನಿಂದ ತೆಗೆಯಲಾಗಿದೆ (Item removed from branch)');
+                loadInventory();
+                allProducts = [];
+                loadProducts();
+            } catch(e) { /* handled */ }
+        }
+
+        // ─── RETURN STOCK TO MAIN STORE ──────────────────
+        let returningInvIdx = null;
+
+        function openReturnStockModal(idx) {
+            const item = branchInventory[idx];
+            if (!item) return;
+            if (item.quantity <= 0) {
+                showToast('ಈ ಉತ್ಪನ್ನದಲ್ಲಿ ಮರಳಿಸಲು ಸ್ಟಾಕ್ ಇಲ್ಲ (No stock available to return)', 'warning');
+                return;
+            }
+            returningInvIdx = idx;
+            document.getElementById('returnStockName').textContent = item.product_name;
+            document.getElementById('returnStockAvailable').textContent =
+                `ಶಾಖೆಯಲ್ಲಿ ಲಭ್ಯ (Available in branch): ${item.quantity}`;
+            const qtyInput = document.getElementById('returnStockQty');
+            qtyInput.value = item.quantity;
+            qtyInput.max = item.quantity;
+            document.getElementById('returnStockModal').classList.add('active');
+        }
+
+        function closeReturnStockModal() {
+            document.getElementById('returnStockModal').classList.remove('active');
+            returningInvIdx = null;
+        }
+
+        async function submitReturnStock() {
+            if (returningInvIdx === null) return;
+            const item = branchInventory[returningInvIdx];
+            const qty = parseFloat(document.getElementById('returnStockQty').value);
+            if (!qty || qty <= 0) {
+                showToast('ಮರಳಿಸಲು ಪ್ರಮಾಣ ನಮೂದಿಸಿ (Enter quantity to return)', 'error');
+                return;
+            }
+            if (qty > item.quantity) {
+                showToast(`ಶಾಖೆಯಲ್ಲಿ ${item.quantity} ಮಾತ್ರ ಇದೆ (Branch only has ${item.quantity})`, 'error');
+                return;
+            }
+            try {
+                await apiCall('/api/branch-ops/return-stock', 'POST', {
+                    branch_id: branchId,
+                    items: [{ product_id: item.product_id, product_name: item.product_name, quantity: qty }],
+                });
+                showToast(`✅ ${qty} × ${item.product_name} ಮುಖ್ಯ ಅಂಗಡಿಗೆ ಮರಳಿಸಲಾಗಿದೆ (Returned to main store)`);
+                closeReturnStockModal();
+                loadInventory();
+            } catch(e) { /* handled by apiCall */ }
+        }
+
+        let editingInvIdx = null;
+
+        function openEditInventory(idx) {
+            const item = branchInventory[idx];
+            if (!item) return;
+            editingInvIdx = idx;
+            document.getElementById('editInvName').textContent = item.product_name;
+            document.getElementById('editInvQty').value = item.quantity;
+            document.getElementById('editInvSent').value = item.total_sent || item.quantity;
+            document.getElementById('editInvSold').value = item.total_sold || 0;
+            document.getElementById('editInvCost').value = item.cost_price;
+            document.getElementById('editInvPrice').value = item.selling_price;
+            document.getElementById('editInventoryModal').classList.add('active');
+        }
+
+        function closeEditInventoryModal() {
+            document.getElementById('editInventoryModal').classList.remove('active');
+            editingInvIdx = null;
+        }
+
+        async function saveEditInventory() {
+            const item = branchInventory[editingInvIdx];
+            if (!item) return;
+            try {
+                await apiCall(`/api/branch-ops/inventory/${item.id}`, 'PUT', {
+                    quantity: parseFloat(document.getElementById('editInvQty').value) || 0,
+                    total_sent: parseFloat(document.getElementById('editInvSent').value) || 0,
+                    total_sold: parseFloat(document.getElementById('editInvSold').value) || 0,
+                    cost_price: parseFloat(document.getElementById('editInvCost').value) || 0,
+                    selling_price: parseFloat(document.getElementById('editInvPrice').value) || 0,
+                });
+                showToast('✅ ಸ್ಟಾಕ್ ನವೀಕರಿಸಲಾಗಿದೆ (Inventory updated)');
+                closeEditInventoryModal();
+                loadInventory();
+            } catch(e) { /* handled */ }
+        }
+
+        // ─── SEND PRODUCTS (Bulk-Add Style) ─────────────
+        async function loadProducts() {
+            if (allProducts.length) return;
+            allProducts = await apiCall('/api/products/');
+            if (typeof VoiceInput !== 'undefined' && VoiceInput) {
+                VoiceInput.setContext({
+                    products: allProducts,
+                    categories: [...new Set(allProducts.map(p => p.category).filter(Boolean))],
+                });
+            }
+        }
+
+        let transferRowCounter = 0;
+
+        function addTransferRow() {
+            const container = document.getElementById('transferRows');
+            const index = container.children.length;
+            const rowId = transferRowCounter++;
+            const row = document.createElement('div');
+            row.className = 'transfer-row';
+            row.dataset.rowId = rowId;
+            row.dataset.productId = '';
+            row.dataset.maxQty = '0';
+            row.style.cssText = 'display:grid; grid-template-columns:2.5fr 0.7fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr auto; gap:8px; margin-bottom:8px; align-items:end;';
+            row.innerHTML = `
+                <div class="form-group" style="margin:0;position:relative;">
+                    ${index === 0 ? '<label>ಉತ್ಪನ್ನ ಹುಡುಕಿ (Product)</label>' : ''}
+                    <input type="text" class="form-control transfer-search" placeholder="ಉತ್ಪನ್ನ ಹುಡುಕಿ... (Search product)" autocomplete="off">
+                    <div class="dropdown transfer-dropdown"></div>
+                </div>
+                <div class="form-group" style="margin:0">
+                    ${index === 0 ? '<label>ಸ್ಟಾಕ್ (Stock)</label>' : ''}
+                    <input type="text" class="form-control transfer-stock" value="-" readonly style="background:var(--bg-hover);text-align:center;color:var(--text-muted);">
+                </div>
+                <div class="form-group" style="margin:0">
+                    ${index === 0 ? '<label>ಕಳುಹಿಸಿ (Send Qty)</label>' : ''}
+                    <input type="number" class="form-control transfer-qty" value="1" min="1" step="1">
+                </div>
+                <div class="form-group" style="margin:0">
+                    ${index === 0 ? '<label>ಖರೀದಿ ₹ (Cost)</label>' : ''}
+                    <input type="number" class="form-control transfer-cost" placeholder="ಖರೀದಿ ಬೆಲೆ" step="0.01">
+                </div>
+                <div class="form-group" style="margin:0">
+                    ${index === 0 ? '<label>ಬೆಲೆ ₹ (Price)</label>' : ''}
+                    <input type="number" class="form-control transfer-price" placeholder="ಮಾರಾಟ ಬೆಲೆ" step="0.01">
+                </div>
+                <div class="form-group" style="margin:0">
+                    ${index === 0 ? '<label>ಏಕಮಾನ (Unit)</label>' : ''}
+                    <select class="form-control transfer-unit">
+                        <option value="piece">ತುಂಡು (Piece)</option>
+                        <option value="kg">ಕೆ.ಜಿ (Kg)</option>
+                        <option value="pack">ಪ್ಯಾಕ್ (Pack)</option>
+                        <option value="box">ಪೆಟ್ಟಿಗೆ (Box)</option>
+                        <option value="dozen">ಡಜನ್ (Dozen)</option>
+                        <option value="set">ಸೆಟ್ (Set)</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0">
+                    ${index === 0 ? '<label>ಮೊತ್ತ (Total)</label>' : ''}
+                    <input type="text" class="form-control transfer-total" value="₹0" readonly style="background:var(--bg-hover);font-weight:600;text-align:right;">
+                </div>
+                <button type="button" class="btn btn-sm btn-danger btn-icon" onclick="removeTransferRow(this)" style="margin-bottom:0">✕</button>
+            `;
+            container.appendChild(row);
+
+            // Wire up search on the product input
+            const searchInput = row.querySelector('.transfer-search');
+            const dropdown = row.querySelector('.transfer-dropdown');
+            const qtyInput = row.querySelector('.transfer-qty');
+
+            searchInput.addEventListener('input', () => {
+                const query = searchInput.value.trim();
+                if (!query || query.length < 1) { dropdown.classList.remove('show'); return; }
+                const q = query.toLowerCase();
+                const usedIds = getUsedProductIds();
+                const results = allProducts.filter(p =>
+                    (p.name.toLowerCase().includes(q) || (p.name_kn && p.name_kn.includes(query))) &&
+                    p.quantity > 0 && !usedIds.includes(p.id)
+                ).slice(0, 8);
+
+                if (!results.length) {
+                    dropdown.innerHTML = '<div class="dropdown-item" style="color:var(--text-muted);">ಉತ್ಪನ್ನ ಸಿಗಲಿಲ್ಲ (Not found)</div>';
+                    dropdown.classList.add('show');
+                    return;
+                }
+                dropdown.innerHTML = results.map(p => `
+                    <div class="dropdown-item" data-id="${p.id}" data-name="${p.name}" data-qty="${p.quantity}" data-cost="${p.cost_price}" data-price="${p.price}" data-gst-number="${p.gst_number || ''}" data-gst-percent="${p.gst_percent || 0}">
+                        <strong>${p.name}</strong> ${p.name_kn ? '<small>(' + p.name_kn + ')</small>' : ''}
+                        <br><small>ಸ್ಟಾಕ್: ${p.quantity} | ₹${p.cost_price} / ₹${p.price}</small>
+                    </div>
+                `).join('');
+                dropdown.classList.add('show');
+
+                // Wire click on each dropdown item
+                dropdown.querySelectorAll('.dropdown-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        selectProduct(row, item.dataset.id, item.dataset.name, parseInt(item.dataset.qty), parseFloat(item.dataset.cost), parseFloat(item.dataset.price), item.dataset.gstNumber, parseFloat(item.dataset.gstPercent || 0));
+                        dropdown.classList.remove('show');
+                    });
+                });
+            });
+
+            // Qty/Cost/Price change → update total
+            const costInput = row.querySelector('.transfer-cost');
+            const priceInput = row.querySelector('.transfer-price');
+            const unitSelect = row.querySelector('.transfer-unit');
+            qtyInput.addEventListener('input', () => updateRowTotal(row));
+            costInput.addEventListener('input', () => updateRowTotal(row));
+            priceInput.addEventListener('input', () => updateRowTotal(row));
+
+            // Unit change → sync qty step (kg = decimal)
+            unitSelect.addEventListener('change', () => {
+                const isKg = unitSelect.value === 'kg';
+                qtyInput.step = isKg ? '0.01' : '1';
+                qtyInput.min = isKg ? '0.01' : '1';
+                if (!isKg && qtyInput.value) qtyInput.value = Math.ceil(parseFloat(qtyInput.value) || 1);
+            });
+
+            // Attach voice mic buttons to ALL inputs in row
+            if (typeof attachMicButton !== 'undefined') {
+                attachMicButton(searchInput, 'text');
+                attachMicButton(row.querySelector('.transfer-qty'), 'number');
+                attachMicButton(row.querySelector('.transfer-cost'), 'number');
+                attachMicButton(row.querySelector('.transfer-price'), 'number');
+            }
+
+            updateTransferSummary();
+        }
+
+        function selectProduct(row, id, name, maxQty, costPrice, sellingPrice, gstNumber = '', gstPercent = 0) {
+            // Check duplicate
+            if (getUsedProductIds().includes(id) && row.dataset.productId !== id) {
+                showToast('ಈ ಉತ್ಪನ್ನ ಈಗಾಗಲೇ ಸೇರಿಸಲಾಗಿದೆ (Product already added)', 'error');
+                return;
+            }
+            row.dataset.productId = id;
+            row.dataset.productName = name;
+            row.dataset.maxQty = maxQty;
+            row.dataset.costPrice = costPrice;
+            row.dataset.sellingPrice = sellingPrice;
+            row.dataset.gstNumber = gstNumber || '';
+            row.dataset.gstPercent = gstPercent || 0;
+
+            const searchInput = row.querySelector('.transfer-search');
+            searchInput.value = name;
+            searchInput.readOnly = true;
+            searchInput.style.fontWeight = '600';
+            searchInput.style.background = 'var(--bg-hover)';
+
+            row.querySelector('.transfer-stock').value = maxQty;
+            row.querySelector('.transfer-qty').value = 1;
+            row.querySelector('.transfer-qty').max = maxQty;
+            row.querySelector('.transfer-cost').value = costPrice;
+            row.querySelector('.transfer-price').value = sellingPrice;
+            updateRowTotal(row);
+        }
+
+        function updateRowTotal(row) {
+            const qty = parseFloat(row.querySelector('.transfer-qty').value) || 0;
+            const cost = parseFloat(row.querySelector('.transfer-cost').value) || 0;
+            const maxQty = parseInt(row.dataset.maxQty) || 0;
+            // Clamp qty to max
+            if (maxQty > 0 && qty > maxQty) {
+                row.querySelector('.transfer-qty').value = maxQty;
+            }
+            const finalQty = Math.min(qty, maxQty || qty);
+            row.querySelector('.transfer-total').value = formatCurrency(cost * finalQty);
+            updateTransferSummary();
+        }
+
+        function removeTransferRow(btn) {
+            btn.closest('.transfer-row').remove();
+            updateTransferSummary();
+        }
+
+        function getUsedProductIds() {
+            return Array.from(document.querySelectorAll('.transfer-row')).map(r => r.dataset.productId).filter(id => id);
+        }
+
+        function updateTransferSummary() {
+            const rows = document.querySelectorAll('.transfer-row');
+            let totalProducts = 0, totalQty = 0, totalValue = 0;
+            rows.forEach(row => {
+                if (row.dataset.productId) {
+                    totalProducts++;
+                    const qty = parseFloat(row.querySelector('.transfer-qty').value) || 0;
+                    const cost = parseFloat(row.querySelector('.transfer-cost').value) || 0;
+                    totalQty += qty;
+                    totalValue += qty * cost;
+                }
+            });
+            if (totalProducts > 0) {
+                document.getElementById('transferSummary').style.display = 'block';
+                document.getElementById('transferTotalProducts').textContent = totalProducts;
+                document.getElementById('transferTotalQty').textContent = totalQty;
+                document.getElementById('transferTotalValue').textContent = formatCurrency(totalValue);
+            } else {
+                document.getElementById('transferSummary').style.display = 'none';
+            }
+        }
+
+        async function submitTransfer() {
+            const rows = document.querySelectorAll('.transfer-row');
+            const items = [];
+            rows.forEach(row => {
+                if (row.dataset.productId) {
+                    items.push({
+                        product_id: row.dataset.productId,
+                        product_name: row.dataset.productName,
+                        quantity: Math.min(parseFloat(row.querySelector('.transfer-qty').value) || 1, parseInt(row.dataset.maxQty) || 9999),
+                        cost_price: parseFloat(row.querySelector('.transfer-cost').value) || 0,
+                        selling_price: parseFloat(row.querySelector('.transfer-price').value) || 0,
+                        gst_number: row.dataset.gstNumber || '',
+                        gst_percent: parseFloat(row.dataset.gstPercent) || 0,
+                    });
+                }
+            });
+            if (!items.length) {
+                showToast('ಕಳುಹಿಸಲು ಉತ್ಪನ್ನಗಳನ್ನು ಸೇರಿಸಿ (Add products to transfer)', 'error');
+                return;
+            }
+            const btn = document.getElementById('transferBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ... (Sending...)';
+            try {
+                await apiCall('/api/branch-ops/transfer', 'POST', {
+                    branch_id: branchId,
+                    items: items,
+                    notes: document.getElementById('transferNotes').value,
+                });
+                showToast(`✅ ${items.length} ಉತ್ಪನ್ನ(ಗಳು) ಯಶಸ್ವಿಯಾಗಿ ಕಳುಹಿಸಲಾಗಿದೆ! (Products sent successfully!)`);
+                // Clear all rows and reload
+                document.getElementById('transferRows').innerHTML = '';
+                allProducts = [];
+                document.getElementById('transferNotes').value = '';
+                transferRowCounter = 0;
+                await loadProducts();
+                addTransferRow();
+                loadTransferHistory();
+                updateTransferSummary();
+            } catch(e) { /* handled */ }
+            finally {
+                btn.disabled = false;
+                btn.innerHTML = '🚚 ಶಾಖೆಗೆ ಕಳುಹಿಸಿ (Send to Branch)';
+            }
+        }
+
+        let transferHistoryData = [];
+
+        async function loadTransferHistory() {
+            try {
+                transferHistoryData = await apiCall(`/api/branch-ops/transfers/${branchId}`);
+                const tbody = document.getElementById('transferHistory');
+                if (!transferHistoryData.length) {
+                    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>ಇನ್ನೂ ವರ್ಗಾವಣೆಗಳಿಲ್ಲ (No transfers yet)</p></div></td></tr>';
+                } else {
+                    tbody.innerHTML = transferHistoryData.map((t, idx) => `<tr>
+                        <td>${formatDateTime(t.created_at)}</td>
+                        <td><small>${t.items.map(i => '<strong>' + i.product_name + '</strong> ×' + i.quantity).join('<br>')}</small></td>
+                        <td style="text-align:center;">${t.total_items}</td>
+                        <td><strong>${formatCurrency(t.total_value)}</strong></td>
+                        <td>${t.notes || '-'}</td>
+                        <td>
+                            <div style="display:flex;gap:4px;">
+                                <button class="btn btn-sm btn-outline" onclick="openEditTransfer(${idx})" title="ಸಂಪಾದಿಸಿ (Edit)">✏️</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteTransfer('${t.id}')" title="ಅಳಿಸಿ (Delete)">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>`).join('');
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // ─── DELETE TRANSFER ──────────────────────────────
+        async function deleteTransfer(transferId) {
+            if (!confirm('ಈ ವರ್ಗಾವಣೆಯನ್ನು ಅಳಿಸಬೇಕೇ? ಸ್ಟಾಕ್ ಮರಳಿ ಬರುತ್ತದೆ.\n(Delete this transfer? Stock will be reversed.)')) return;
+            try {
+                await apiCall(`/api/branch-ops/transfer/${transferId}`, 'DELETE');
+                showToast('✅ ವರ್ಗಾವಣೆ ಅಳಿಸಲಾಗಿದೆ (Transfer deleted)');
+                loadTransferHistory();
+                loadInventory();
+                allProducts = [];
+                loadProducts();
+            } catch(e) { /* handled */ }
+        }
+
+        // ─── EDIT TRANSFER ────────────────────────────────
+        let editingTransferId = null;
+        let editTransferItems = [];
+
+        function openEditTransfer(idx) {
+            const transfer = transferHistoryData[idx];
+            if (!transfer) return;
+            editingTransferId = transfer.id;
+            editTransferItems = transfer.items.map(i => ({...i}));
+            document.getElementById('editTransferNotes').value = transfer.notes || '';
+            renderEditTransferRows();
+            document.getElementById('editTransferModal').classList.add('active');
+        }
+
+        function closeEditTransferModal() {
+            document.getElementById('editTransferModal').classList.remove('active');
+            editingTransferId = null;
+            editTransferItems = [];
+        }
+
+        function renderEditTransferRows() {
+            const container = document.getElementById('editTransferRows');
+            let html = '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:var(--bg-hover);font-size:0.78rem;text-transform:uppercase;color:var(--text-muted);">';
+            html += '<th style="padding:6px 8px;text-align:left;">ಉತ್ಪನ್ನ (Product)</th>';
+            html += '<th style="padding:6px 8px;text-align:center;width:80px;">ಪ್ರಮಾಣ (Qty)</th>';
+            html += '<th style="padding:6px 8px;text-align:right;width:90px;">ಖರೀದಿ ₹ (Cost)</th>';
+            html += '<th style="padding:6px 8px;text-align:right;width:90px;">ಬೆಲೆ ₹ (Price)</th>';
+            html += '<th style="padding:6px 8px;text-align:right;width:90px;">ಮೊತ್ತ (Total)</th>';
+            html += '<th style="padding:6px 8px;width:36px;"></th></tr></thead><tbody>';
+
+            editTransferItems.forEach((item, i) => {
+                html += `<tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:6px 8px;"><strong>${item.product_name}</strong></td>
+                    <td style="padding:6px 8px;text-align:center;">
+                        <input type="number" value="${item.quantity}" min="1" style="width:65px;padding:3px 5px;border:1px solid var(--border);border-radius:4px;text-align:center;" onchange="editTransferItems[${i}].quantity=Math.max(1,parseInt(this.value)||1);renderEditTransferRows();">
+                    </td>
+                    <td style="padding:6px 8px;text-align:right;">
+                        <input type="number" value="${item.cost_price}" step="0.01" style="width:80px;padding:3px 5px;border:1px solid var(--border);border-radius:4px;text-align:right;" onchange="editTransferItems[${i}].cost_price=parseFloat(this.value)||0;renderEditTransferRows();">
+                    </td>
+                    <td style="padding:6px 8px;text-align:right;">
+                        <input type="number" value="${item.selling_price}" step="0.01" style="width:80px;padding:3px 5px;border:1px solid var(--border);border-radius:4px;text-align:right;" onchange="editTransferItems[${i}].selling_price=parseFloat(this.value)||0;renderEditTransferRows();">
+                    </td>
+                    <td style="padding:6px 8px;text-align:right;font-weight:600;">${formatCurrency(item.cost_price * item.quantity)}</td>
+                    <td style="padding:6px 8px;text-align:center;">
+                        <button class="btn btn-sm btn-danger btn-icon" onclick="editTransferItems.splice(${i},1);renderEditTransferRows();" title="ತೆಗೆದುಹಾಕಿ">✕</button>
+                    </td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        async function saveEditTransfer() {
+            if (!editTransferItems.length) {
+                showToast('ಕನಿಷ್ಠ ಒಂದು ಉತ್ಪನ್ನ ಬೇಕು (At least one item required)', 'error');
+                return;
+            }
+            try {
+                await apiCall(`/api/branch-ops/transfer/${editingTransferId}`, 'PUT', {
+                    branch_id: branchId,
+                    items: editTransferItems,
+                    notes: document.getElementById('editTransferNotes').value,
+                });
+                showToast('✅ ವರ್ಗಾವಣೆ ನವೀಕರಿಸಲಾಗಿದೆ (Transfer updated)');
+                closeEditTransferModal();
+                loadTransferHistory();
+                loadInventory();
+                allProducts = [];
+                loadProducts();
+            } catch(e) { /* handled */ }
+        }
+
+        // ─── SALES HISTORY ─────────────────────────────
+        async function loadSalesHistory() {
+            try {
+                const sales = await apiCall(`/api/branch-ops/sales/${branchId}`);
+                const tbody = document.getElementById('salesBody');
+                if (!sales.length) {
+                    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>ಇನ್ನೂ ಮಾರಾಟವಿಲ್ಲ (No sales yet)</p></div></td></tr>';
+                } else {
+                    tbody.innerHTML = sales.map(s => `<tr>
+                        <td><strong>${s.invoice_number}</strong></td>
+                        <td>${s.customer_name}</td>
+                        <td><small>${s.items.map(i => i.product_name + ' ×' + i.quantity).join(', ')}</small></td>
+                        <td><strong>${formatCurrency(s.total_amount)}</strong></td>
+                        <td>${s.payment_method}</td>
+                        <td>${formatDateTime(s.created_at)}</td>
+                    </tr>`).join('');
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // ─── BRANCH BILLING (POS) ──────────────────────
+        async function loadBranchInventoryForBilling() {
+            branchInventory = await apiCall(`/api/branch-ops/inventory/${branchId}`);
+        }
+
+        function searchBranchInventory(query) {
+            const dd = document.getElementById('billingDropdown');
+            if (!query || query.length < 1) { dd.classList.remove('show'); return; }
+            const q = query.toLowerCase();
+            const results = branchInventory.filter(p => p.product_name.toLowerCase().includes(q) && p.quantity > 0).slice(0, 10);
+            if (!results.length) {
+                dd.innerHTML = '<div class="dropdown-item" style="color:var(--text-muted);">ಶಾಖೆಯಲ್ಲಿ ಉತ್ಪನ್ನ ಸಿಗಲಿಲ್ಲ (No products found in branch)</div>';
+                dd.classList.add('show');
+                return;
+            }
+            dd.innerHTML = results.map(p => `
+                <div class="dropdown-item" onclick="addBillingItem('${p.product_id}', '${p.product_name.replace(/'/g, "\\'")}', ${p.quantity}, ${p.selling_price}, ${p.cost_price})">
+                    <strong>${p.product_name}</strong>
+                    <br><small>ಸ್ಟಾಕ್: ${p.quantity} | ₹${p.selling_price}</small>
+                </div>
+            `).join('');
+            dd.classList.add('show');
+        }
+
+        function addBillingItem(id, name, maxQty, price, costPrice) {
+            document.getElementById('billingDropdown').classList.remove('show');
+            document.getElementById('billingSearch').value = '';
+            if (billingCart.find(b => b.product_id === id)) { showToast('ಈಗಾಗಲೇ ಕಾರ್ಟ್‌ನಲ್ಲಿದೆ (Already in cart)', 'error'); return; }
+            billingCart.push({ product_id: id, product_name: name, quantity: 1, max_qty: maxQty, price: price, cost_price: costPrice, total: price });
+            renderBillingItems();
+        }
+
+        function renderBillingItems() {
+            const container = document.getElementById('billingItems');
+            if (!billingCart.length) { container.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">ಶಾಖೆ ಸ್ಟಾಕ್‌ನಿಂದ ಉತ್ಪನ್ನಗಳನ್ನು ಹುಡುಕಿ ಸೇರಿಸಿ (Search and add products from branch inventory).</p>'; document.getElementById('billingSummary').style.display = 'none'; return; }
+            container.innerHTML = billingCart.map((b, i) => `
+                <div class="transfer-item">
+                    <strong>${b.product_name}</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">(max: ${b.max_qty})</span>
+                    <input type="number" value="${b.quantity}" min="1" max="${b.max_qty}" style="width:60px;padding:4px;border:1px solid var(--border);border-radius:4px;" onchange="updateBillingQty(${i}, this.value)">
+                    <span>@ ${formatCurrency(b.price)}</span>
+                    <strong>${formatCurrency(b.total)}</strong>
+                    <button class="remove-btn" onclick="removeBillingItem(${i})">&times;</button>
+                </div>
+            `).join('');
+            document.getElementById('billingSummary').style.display = 'block';
+            updateBillingTotal();
+        }
+
+        function updateBillingQty(idx, val) {
+            const qty = Math.min(parseFloat(val) || 1, billingCart[idx].max_qty);
+            billingCart[idx].quantity = qty;
+            billingCart[idx].total = qty * billingCart[idx].price;
+            renderBillingItems();
+        }
+        function removeBillingItem(idx) { billingCart.splice(idx, 1); renderBillingItems(); }
+
+        function updateBillingTotal() {
+            const subtotal = billingCart.reduce((a, b) => a + b.total, 0);
+            const discount = parseFloat(document.getElementById('billingDiscount').value) || 0;
+            document.getElementById('billingSubtotal').textContent = formatCurrency(subtotal);
+            document.getElementById('billingTotal').textContent = formatCurrency(subtotal - discount);
+            document.getElementById('billingPaid').value = subtotal - discount;
+        }
+
+        async function submitBranchSale() {
+            if (!billingCart.length) { showToast('ಮಾರಾಟಕ್ಕೆ ಉತ್ಪನ್ನಗಳನ್ನು ಸೇರಿಸಿ (Add products to sell)', 'error'); return; }
+            const subtotal = billingCart.reduce((a, b) => a + b.total, 0);
+            const discount = parseFloat(document.getElementById('billingDiscount').value) || 0;
+            const total = subtotal - discount;
+            const paid = parseFloat(document.getElementById('billingPaid').value) || 0;
+            if (paid < total) { showToast('ಪಾವತಿ ಮೊತ್ತ ಒಟ್ಟು ಮೊತ್ತಕ್ಕಿಂತ ಕಡಿಮೆ ಇರಬಾರದು (Paid amount cannot be less than total)', 'error'); return; }
+
+            const btn = document.getElementById('billingSaleBtn');
+            btn.disabled = true; btn.textContent = '⏳ ಪ್ರಕ್ರಿಯೆ... (Processing...)';
+            try {
+                const result = await apiCall('/api/branch-ops/sales', 'POST', {
+                    branch_id: branchId,
+                    items: billingCart.map(b => ({ product_id: b.product_id, product_name: b.product_name, quantity: b.quantity, price: b.price, cost_price: b.cost_price, total: b.total })),
+                    customer_name: document.getElementById('billingCustomer').value || 'Walk-in Customer',
+                    customer_phone: document.getElementById('billingPhone').value,
+                    payment_method: document.getElementById('billingPayment').value,
+                    discount: discount,
+                    total_amount: total,
+                    paid_amount: paid,
+                });
+                showToast(`✅ ಮಾರಾಟ ದಾಖಲಾಗಿದೆ! ಇನ್‌ವಾಯ್ಸ್: ${result.invoice_number} (Sale recorded!)`);
+                billingCart = [];
+                renderBillingItems();
+                document.getElementById('billingDiscount').value = 0;
+                document.getElementById('billingCustomer').value = 'Walk-in Customer';
+                document.getElementById('billingPhone').value = '';
+                document.getElementById('billingPaid').value = 0;
+                branchInventory = await apiCall(`/api/branch-ops/inventory/${branchId}`);
+            } catch(e) { /* handled */ }
+            finally { btn.disabled = false; btn.innerHTML = '💰 ಮಾರಾಟ ಪೂರ್ಣಗೊಳಿಸಿ (Complete Sale)'; }
+        }
+
+        // ─── UTILITY ───────────────────────────────────
+        function adminLogout() {
+            const token = localStorage.getItem('admin_token');
+            if (token) fetch('/api/auth/logout?token=' + token, { method: 'POST' }).catch(() => {});
+            localStorage.removeItem('admin_token');
+            window.location.href = '/login';
+        }
+
+        // Close dropdowns on outside click
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.form-group') && !e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            // Attach voice to Notes field and billing tab form fields
+            setTimeout(() => {
+                const notesField = document.getElementById('transferNotes');
+                if (notesField && typeof attachMicButton !== 'undefined') {
+                    attachMicButton(notesField, 'text');
+                }
+                attachVoiceToInputs(document.getElementById('tab-billing'));
+            }, 500);
+        });
+    </script>
+</body>
+</html>
