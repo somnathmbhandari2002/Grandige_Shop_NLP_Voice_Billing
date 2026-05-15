@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ಗ್ರಂದಿಗೆ ಅಂಗಡಿ - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Mobile Toggle -->
+    <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h1>📚 ಗ್ರಂದಿಗೆ ಅಂಗಡಿ</h1>
+            <p>Bookstore & Stationery Management</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-link active">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ (Dashboard)
+            </a>
+            <a href="/products" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                ಉತ್ಪನ್ನಗಳು (Products)
+            </a>
+            <a href="/add-product" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                ಉತ್ಪನ್ನ ಸೇರಿಸಿ (Add Products)
+            </a>
+            <a href="/billing" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                ಬಿಲ್ಲಿಂಗ್ / POS
+            </a>
+            <a href="/sales" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                ಮಾರಾಟ ಇತಿಹಾಸ (Sales History)
+            </a>
+            <a href="/branches" class="nav-link">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+                ಶಾಖೆಗಳು (Branches)
+            </a>
+            <a href="#" class="nav-link" id="sidebarLogout" onclick="adminLogout()" style="margin-top:auto;color:#ff9a9a;display:none;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                ಲಾಗ್‌ಔಟ್ (Logout)
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h2>ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ - Dashboard</h2>
+                <p class="subtitle">ಅಂಗಡಿಯ ಒಟ್ಟಾರೆ ನೋಟ - Shop Overview</p>
+            </div>
+        </div>
+
+        <div class="page-body">
+            <!-- Admin Login Gate -->
+            <div id="loginGate" style="text-align:center;padding:60px 20px;">
+                <div style="max-width:400px;margin:0 auto;background:var(--bg-card);border-radius:var(--radius);box-shadow:var(--shadow-lg);border:1px solid var(--border);padding:40px 30px;">
+                    <div style="width:64px;height:64px;background:linear-gradient(135deg,var(--bg-sidebar),#3A1F05);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <h3 style="margin-bottom:8px;color:var(--text);">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮಾಹಿತಿ - Dashboard Stats</h3>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:24px;">ಮಾರಾಟ, ಲಾಭ ಮತ್ತು ಸ್ಟಾಕ್ ಡೇಟಾ ನೋಡಲು ನಿರ್ವಾಹಕ ಲಾಗಿನ್ ಅಗತ್ಯ - Admin login required to view sales, profit, and inventory data</p>
+                    <button class="btn btn-primary btn-lg" onclick="showDashboardLogin()" style="width:100%;padding:14px;font-size:1rem;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:6px;"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                        ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ನೋಡಿ - View Dashboard Stats
+                    </button>
+                </div>
+            </div>
+
+            <!-- Login Modal -->
+            <div class="modal-overlay" id="dashLoginModal">
+                <div class="modal" style="max-width:380px;">
+                    <div class="modal-header" style="background:linear-gradient(135deg,var(--bg-sidebar),#3A1F05);color:white;">
+                        <h3 style="color:white;">🔒 ನಿರ್ವಾಹಕ ಲಾಗಿನ್ - Admin Login</h3>
+                        <button class="modal-close" onclick="closeDashboardLogin()" style="color:white;">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="dashLoginError" style="background:var(--danger-light);color:var(--danger);padding:10px;border-radius:var(--radius-sm);font-size:0.85rem;margin-bottom:12px;display:none;"></div>
+                        <div class="form-group">
+                            <label>👤 ಬಳಕೆದಾರ ಹೆಸರು (Username)</label>
+                            <input type="text" class="form-control" id="dashUsername" placeholder="Enter username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>🔒 ಗುಪ್ತಪದ (Password)</label>
+                            <input type="password" class="form-control" id="dashPassword" placeholder="Enter password" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-outline" onclick="closeDashboardLogin()">ರದ್ದು (Cancel)</button>
+                        <button class="btn btn-primary" id="dashLoginBtn" onclick="dashboardLogin()">ಲಾಗಿನ್ (Login)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards (hidden by default) -->
+            <div class="stats-grid" id="statsGrid" style="display:none;">
+                <div class="stat-card">
+                    <div class="stat-icon brown">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statTotalProducts">-</h3>
+                        <p>ಒಟ್ಟು ಉತ್ಪನ್ನಗಳು (Products)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statTodaySales">-</h3>
+                        <p>ಇಂದಿನ ಮಾರಾಟ (Today's Sales)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statMonthSales">-</h3>
+                        <p>ಈ ತಿಂಗಳ ಮಾರಾಟ (This Month)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><polyline points="7 2 12 1 17 2"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statTodayProfit">-</h3>
+                        <p>ಇಂದಿನ ಲಾಭ (Today's Profit)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><polyline points="7 2 12 1 17 2"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statMonthProfit">-</h3>
+                        <p>ಈ ತಿಂಗಳ ಲಾಭ (Monthly Profit)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statLowStock">-</h3>
+                        <p>ಕಡಿಮೆ ಸ್ಟಾಕ್ (Low Stock)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statInventoryValue">-</h3>
+                        <p>ಸ್ಟಾಕ್ ಮೌಲ್ಯ (Inventory Value)</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="statWeekSales">-</h3>
+                        <p>ಈ ವಾರದ ಮಾರಾಟ (This Week)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="two-col" id="dashboardData" style="display:none;">
+                <!-- Recent Sales -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>ಇತ್ತೀಚಿನ ಮಾರಾಟಗಳು - Recent Sales</h3>
+                        <a href="/sales" class="btn btn-sm btn-outline">ಎಲ್ಲಾ ನೋಡಿ (View All)</a>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ಇನ್‌ವಾಯ್ಸ್ (Invoice)</th>
+                                        <th>ಗ್ರಾಹಕ (Customer)</th>
+                                        <th>ಮೊತ್ತ (Amount)</th>
+                                        <th>ಸಮಯ (Time)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentSalesBody">
+                                    <tr><td colspan="4"><div class="loading"><div class="spinner"></div></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Alerts -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⚠ ಕಡಿಮೆ ಸ್ಟಾಕ್ ಎಚ್ಚರಿಕೆ - Low Stock Alert</h3>
+                        <a href="/products" class="btn btn-sm btn-outline">View All</a>
+                    </div>
+                    <div class="card-body" style="padding:0">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ಉತ್ಪನ್ನ (Product)</th>
+                                        <th>ಪ್ರಸ್ತುತ ಸ್ಟಾಕ್ (Current Stock)</th>
+                                        <th>ಕನಿಷ್ಟ ಸ್ಟಾಕ್ (Min Stock)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lowStockBody">
+                                    <tr><td colspan="3"><div class="loading"><div class="spinner"></div></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        async function loadDashboard() {
+            try {
+                const stats = await apiCall('/api/sales/stats');
+
+                document.getElementById('statTotalProducts').textContent = stats.total_products;
+                document.getElementById('statTodaySales').textContent = formatCurrency(stats.today_sales);
+                document.getElementById('statMonthSales').textContent = formatCurrency(stats.month_sales);
+                document.getElementById('statTodayProfit').textContent = formatCurrency(stats.today_profit);
+                document.getElementById('statMonthProfit').textContent = formatCurrency(stats.month_profit);
+                document.getElementById('statWeekSales').textContent = formatCurrency(stats.week_sales);
+                document.getElementById('statLowStock').textContent = stats.low_stock_count;
+                document.getElementById('statInventoryValue').textContent = formatCurrency(stats.inventory_value);
+
+                // Recent sales
+                const recentBody = document.getElementById('recentSalesBody');
+                if (stats.recent_sales.length === 0) {
+                    recentBody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><p>No sales yet today</p></div></td></tr>';
+                } else {
+                    recentBody.innerHTML = stats.recent_sales.map(s => `
+                        <tr>
+                            <td><strong>${s.invoice_number}</strong></td>
+                            <td>${s.customer_name}</td>
+                            <td><strong>${formatCurrency(s.total_amount)}</strong></td>
+                            <td>${formatDateTime(s.created_at)}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                // Low stock
+                const lowBody = document.getElementById('lowStockBody');
+                if (stats.low_stock_products.length === 0) {
+                    lowBody.innerHTML = '<tr><td colspan="3"><div class="empty-state"><p>All products are well stocked!</p></div></td></tr>';
+                } else {
+                    lowBody.innerHTML = stats.low_stock_products.map(p => `
+                        <tr>
+                            <td><strong>${p.name}</strong></td>
+                            <td><span class="badge badge-danger">${p.quantity}</span></td>
+                            <td>${p.min_stock}</td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Dashboard load failed:', e);
+            }
+        }
+
+        // On page load, check if already logged in
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('admin_token');
+            if (token) {
+                try {
+                    const res = await fetch('/api/auth/verify?token=' + token);
+                    if (res.ok) { unlockDashboard(); return; }
+                } catch(e) {}
+                localStorage.removeItem('admin_token');
+            }
+        });
+
+        function showDashboardLogin() {
+            document.getElementById('dashLoginModal').classList.add('active');
+            document.getElementById('dashUsername').focus();
+        }
+
+        function closeDashboardLogin() {
+            document.getElementById('dashLoginModal').classList.remove('active');
+            document.getElementById('dashLoginError').style.display = 'none';
+        }
+
+        async function dashboardLogin() {
+            const btn = document.getElementById('dashLoginBtn');
+            const errorEl = document.getElementById('dashLoginError');
+            errorEl.style.display = 'none';
+            btn.disabled = true;
+            btn.textContent = 'Logging in...';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('dashUsername').value,
+                        password: document.getElementById('dashPassword').value,
+                    }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    localStorage.setItem('admin_token', data.token);
+                    closeDashboardLogin();
+                    unlockDashboard();
+                } else {
+                    errorEl.textContent = '❌ ' + (data.detail || 'Invalid credentials');
+                    errorEl.style.display = 'block';
+                }
+            } catch(e) {
+                errorEl.textContent = '❌ Server error. Try again.';
+                errorEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Login';
+            }
+        }
+
+        function unlockDashboard() {
+            document.getElementById('loginGate').style.display = 'none';
+            document.getElementById('statsGrid').style.display = '';
+            document.getElementById('dashboardData').style.display = '';
+            document.getElementById('sidebarLogout').style.display = '';
+            loadDashboard();
+        }
+
+        function adminLogout() {
+            const token = localStorage.getItem('admin_token');
+            if (token) fetch('/api/auth/logout?token=' + token, { method: 'POST' }).catch(() => {});
+            localStorage.removeItem('admin_token');
+            document.getElementById('loginGate').style.display = '';
+            document.getElementById('statsGrid').style.display = 'none';
+            document.getElementById('dashboardData').style.display = 'none';
+            document.getElementById('sidebarLogout').style.display = 'none';
+        }
+
+        // Allow Enter key to submit login
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && document.getElementById('dashLoginModal').classList.contains('active')) {
+                dashboardLogin();
+            }
+        });
+    </script>
+</body>
+</html>
